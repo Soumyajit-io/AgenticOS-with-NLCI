@@ -26,7 +26,7 @@ clear_screen:
     mov al, 3
     int 0x10
 
-    jmp shell
+    jmp main
 
 shell:
 
@@ -108,6 +108,8 @@ gets:
     cmp al,13
     je .done
 
+    
+
     ; store character
     mov [di], al
     ; print character
@@ -170,7 +172,7 @@ credit_msg db 'Created by Soumyajit',13,10,13,10,0
 
 cursor: db '>>> ',0
 
-help_msg: db "Available commands: help, about",13,10,0
+help_msg: db "Available commands: help, about, clear",13,10,0
 
 cmd_help: db "help",0
 cmd_about: db "about",0
