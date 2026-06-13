@@ -105,10 +105,17 @@ gets:
     mov ah,0
     int 0x16
 
+
+    ;is it backspace?
+    cmp al,8
+    je .backspace
+
+    ;is it enter?
     cmp al,13
     je .done
 
     
+
 
     ; store character
     mov [di], al
@@ -119,6 +126,26 @@ gets:
     inc di
     jmp .loop
 
+
+.backspace:
+    cmp di, buffer
+    je .loop
+
+    dec di
+    mov byte [di],0
+
+    mov ah,0x0E
+
+    mov al,8  ;moves to cursor backward
+    int 0x10
+
+    mov al,' ' ;print " " inplace of last charecter
+    int 0x10
+
+    mov al,8 ;moves to cursor backward
+    int 0x10
+    
+    jmp .loop
 .done:
 
     mov byte [di],0
