@@ -28,17 +28,41 @@ clear_screen:
 
     jmp main
 
+echo_command:
+    cmp byte [di],0
+    je .usage
+    inc di
+    mov si,di
+    call puts
+    ;print enter
+    mov ah, 0x0E
+    mov al, 13
+    int 0x10
+    mov ah, 0x0E
+    mov al, 10
+    int 0x10
+
+    jmp shell
+
+.usage:
+    mov si,echo_msg
+    call puts
+    jmp shell
+
 shell:
 
-    mov si,cursor
+    mov si,cursor ;print >>>
     call puts
 
-
-    ;ret di
+    ;ret di, read inputs
     call gets
 
-    mov si,cmd_help
+    cmp byte [buffer], 0
+    je shell
+
+    mov si,cmd_help ; help cmd
     mov di,buffer
+
 
     ;comapre di,si
     call strcmp
@@ -46,7 +70,7 @@ shell:
     cmp al ,1
         je help_command
 
-    mov si, cmd_about
+    mov si, cmd_about ; about cmd
     mov di, buffer
     call strcmp
 
@@ -54,12 +78,19 @@ shell:
     je about_command
 
 
-    mov si, cmd_clear
+    mov si, cmd_clear ; clear cmd
     mov di, buffer
     call strcmp
 
     cmp al,1
     je clear_screen
+
+    mov si, cmd_echo ; echo cmd
+    mov di, buffer
+    call startswith;
+
+    cmp al,1
+    je echo_command
     
     cmp al ,0
         je inv_command
@@ -67,7 +98,41 @@ shell:
     jmp shell
 
 
+startswith:
 
+.loop:
+    mov al, [si]
+    mov bl, [di]
+
+    cmp al , 0
+    je .matched
+
+
+    cmp al, bl
+    jne .not_equal
+
+   
+    inc si
+    inc di
+
+    jmp .loop
+
+.matched:
+    cmp bl, ' '
+    je .done
+
+    cmp bl, 0
+    je .done
+    
+    jmp .not_equal
+
+.done:
+    mov al, 1
+    ret
+
+.not_equal:
+    mov al, 0
+    ret
 
 strcmp:
 
@@ -204,10 +269,11 @@ help_msg: db "Available commands: help, about, clear",13,10,0
 cmd_help: db "help",0
 cmd_about: db "about",0
 cmd_clear: db "clear",0
+cmd_echo: db "echo",0
 
 inv_msg: db "Invalid Command",13,10,0
 about_msg: db "AgenticOS v0.1",13,10,"Created by Soumyajit",13,10,0
-
+echo_msg: db "Usage: echo <text>",13,10,0
 buffer times 32 db 0
 
-times 512-($-$$) db 0
+times 1024-($-$$) db 0

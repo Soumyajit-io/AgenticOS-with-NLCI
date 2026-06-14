@@ -45,7 +45,7 @@ main:
     mov bx, 0x1000
 
     mov ah, 0x02
-    mov al, 1
+    mov al, 2
 
     mov ch, 0
     mov cl, 2
